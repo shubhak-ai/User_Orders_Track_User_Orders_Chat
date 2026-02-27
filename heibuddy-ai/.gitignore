@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Coverage
+coverage/
+
+# Docker
+docker-compose.override.yml
+
+# Terraform
+infra/**/.terraform/
+infra/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.backup
+infra/*.tfvars
+!infra/*.tfvars.example
+# Environment tfvars are committed (no secrets — those go in GitHub Secrets)
+!infra/environments/
+
+# Lambda deployment packages
+*.zip

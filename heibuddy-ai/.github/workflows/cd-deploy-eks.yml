@@ -1,0 +1,147 @@
+name: CD - Deploy to EKS
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Docker image tag to deploy'
+        required: true
+        default: 'latest'
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+
+env:
+  ECR_REGION: us-west-1
+  EKS_REGION: us-west-1
+  EKS_CLUSTER: heibuddy-eks
+  # Reuses the existing ECR repo from heibuddy-ai-orchestrator
+  ECR_REPOSITORY: heibuddy-voice-ai
+  AWS_ACCOUNT_ID: '369668972489'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set environment variables
+        run: |
+          ENV="${{ github.event.inputs.environment }}"
+          # Reuses the existing namespace from heibuddy-ai-orchestrator
+          echo "NAMESPACE=heibuddy-voice-ai-${ENV}" >> $GITHUB_ENV
+          echo "DEPLOYMENT_NAME=heibuddy-voice-ai" >> $GITHUB_ENV
+          echo "ENVIRONMENT=${ENV}" >> $GITHUB_ENV
+
+      - name: Configure AWS credentials for ECR
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.ECR_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Verify image exists in ECR
+        run: |
+          IMAGE_URI="${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.event.inputs.image_tag }}"
+          echo "Verifying image: $IMAGE_URI"
+          aws ecr describe-images --repository-name ${{ env.ECR_REPOSITORY }} --image-ids imageTag=${{ github.event.inputs.image_tag }} || {
+            echo "Error: Image with tag '${{ github.event.inputs.image_tag }}' not found in ECR"
+            exit 1
+          }
+          echo "IMAGE_URI=$IMAGE_URI" >> $GITHUB_ENV
+
+      - name: Configure AWS credentials for EKS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.EKS_REGION }}
+
+      - name: Update kubeconfig
+        run: |
+          aws eks update-kubeconfig --name ${{ env.EKS_CLUSTER }} --region ${{ env.EKS_REGION }}
+
+      - name: Create namespace if not exists
+        run: |
+          kubectl create namespace ${{ env.NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Deploy Service Account
+        run: |
+          export NAMESPACE=${{ env.NAMESPACE }}
+          export AWS_ACCOUNT_ID=${{ env.AWS_ACCOUNT_ID }}
+          envsubst < k8s/service-account.yml | kubectl apply -f -
+
+      - name: Deploy Redis (dev only)
+        if: github.event.inputs.environment == 'dev'
+        run: |
+          export NAMESPACE=${{ env.NAMESPACE }}
+          envsubst < k8s/redis.yml | kubectl apply -f -
+          echo "Waiting for Redis to be ready..."
+          kubectl rollout status deployment/ai-redis -n ${{ env.NAMESPACE }} --timeout=120s
+
+      - name: Set Redis host
+        run: |
+          if [ "${{ github.event.inputs.environment }}" == "dev" ]; then
+            echo "REDIS_HOST=ai-redis.${{ env.NAMESPACE }}.svc.cluster.local" >> $GITHUB_ENV
+            echo "REDIS_PORT=6379" >> $GITHUB_ENV
+          else
+            # Reuses existing GitHub secrets from heibuddy-ai-orchestrator
+            echo "REDIS_HOST=${{ secrets.VOICE_AI_REDIS_HOST }}" >> $GITHUB_ENV
+            echo "REDIS_PORT=${{ secrets.VOICE_AI_REDIS_PORT }}" >> $GITHUB_ENV
+          fi
+
+      - name: Set SQS URLs
+        run: |
+          echo "SQS_AI_TASKS_QUEUE_URL=${{ secrets.SQS_AI_TASKS_QUEUE_URL }}" >> $GITHUB_ENV
+          echo "SQS_AI_FEEDBACK_QUEUE_URL=${{ secrets.SQS_AI_FEEDBACK_QUEUE_URL }}" >> $GITHUB_ENV
+
+      - name: Deploy to EKS
+        run: |
+          export DEPLOYMENT_NAME=${{ env.DEPLOYMENT_NAME }}
+          export NAMESPACE=${{ env.NAMESPACE }}
+          export IMAGE_URI=${{ env.IMAGE_URI }}
+          export REDIS_HOST=${{ env.REDIS_HOST }}
+          export REDIS_PORT=${{ env.REDIS_PORT }}
+          export ACM_CERT_ARN=${{ secrets.ACM_CERT_ARN }}
+          export ENVIRONMENT=${{ env.ENVIRONMENT }}
+          export SQS_AI_TASKS_QUEUE_URL=${{ env.SQS_AI_TASKS_QUEUE_URL }}
+          export SQS_AI_FEEDBACK_QUEUE_URL=${{ env.SQS_AI_FEEDBACK_QUEUE_URL }}
+          export INTERNAL_SERVICE_KEY=${{ secrets.INTERNAL_SERVICE_KEY }}
+
+          envsubst < k8s/deployment.yml | kubectl apply -f -
+          envsubst < k8s/ingress.yml | kubectl apply -f -
+
+      - name: Rollout restart deployment
+        run: |
+          kubectl rollout restart deployment/${{ env.DEPLOYMENT_NAME }} -n ${{ env.NAMESPACE }}
+
+      - name: Wait for deployment rollout
+        run: |
+          kubectl rollout status deployment/${{ env.DEPLOYMENT_NAME }} -n ${{ env.NAMESPACE }} --timeout=300s
+
+      - name: Verify deployment
+        run: |
+          echo "=== Deployment Status ==="
+          kubectl get deployment ${{ env.DEPLOYMENT_NAME }} -n ${{ env.NAMESPACE }}
+          echo ""
+          echo "=== Pod Status ==="
+          kubectl get pods -l app=${{ env.DEPLOYMENT_NAME }} -n ${{ env.NAMESPACE }}
+          echo ""
+          echo "=== Service Status ==="
+          kubectl get svc ${{ env.DEPLOYMENT_NAME }} -n ${{ env.NAMESPACE }}
+          echo ""
+          echo "=== Ingress/ALB ==="
+          kubectl get ingress -n ${{ env.NAMESPACE }}

@@ -1,0 +1,1617 @@
+#	Module	Method	Full Path	Auth	Description	Request Body (JSON)	Response (JSON)
+1	Health	GET	/api/v1/health/	No	Basic health check	—	"{
+  ""status"": ""healthy"",
+  ""timestamp"": ""2026-02-15T10:30:45.123Z"",
+  ""service"": ""heibuddy-api""
+}"
+2	Health	GET	/api/v1/health/ready	No	Database readiness check	—	"{
+  ""status"": ""ready"",
+  ""timestamp"": ""2026-02-15T10:30:45.123Z"",
+  ""database"": ""connected""
+}"
+3	Health	GET	/api/v1/health/live	No	Liveness probe	—	"{
+  ""status"": ""healthy"",
+  ""timestamp"": ""2026-02-15T10:30:45.123Z"",
+  ""service"": ""heibuddy-api""
+}"
+4	Users	GET	/api/v1/users/profile	Yes (Any)	Get authenticated user profile	—	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 1,
+    ""cognitoId"": ""us-east-1:550e8400-e29b-41d4-a716-446655440000"",
+    ""email"": ""john@example.com"",
+    ""firstName"": ""John"",
+    ""lastName"": ""Doe"",
+    ""phoneNumber"": ""+919876543210"",
+    ""userType"": ""user"",
+    ""status"": ""active"",
+    ""createdAt"": ""2026-01-15T08:00:00.000Z"",
+    ""updatedAt"": ""2026-02-15T10:30:00.000Z""
+  }
+}"
+5	Users	PUT	/api/v1/users/profile	Yes (Any)	Update user profile	"{
+  ""firstName"": ""John"",
+  ""lastName"": ""Smith"",
+  ""phoneNumber"": ""+919876543210"",
+  ""status"": ""active""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 1,
+    ""cognitoId"": ""us-east-1:550e8400-e29b-41d4-a716-446655440000"",
+    ""email"": ""john@example.com"",
+    ""firstName"": ""John"",
+    ""lastName"": ""Smith"",
+    ""phoneNumber"": ""+919876543210"",
+    ""userType"": ""user"",
+    ""status"": ""active"",
+    ""createdAt"": ""2026-01-15T08:00:00.000Z"",
+    ""updatedAt"": ""2026-02-15T10:30:00.000Z""
+  }
+}"
+6	Users	POST	/api/v1/users/sync	Yes (Any)	Sync/create user from Cognito	(uses JWT claims)	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 1,
+    ""cognitoId"": ""us-east-1:550e8400-e29b-41d4-a716-446655440000"",
+    ""email"": ""john@example.com"",
+    ""firstName"": null,
+    ""lastName"": null,
+    ""phoneNumber"": null,
+    ""userType"": ""user"",
+    ""status"": ""active"",
+    ""createdAt"": ""2026-02-15T10:30:00.000Z"",
+    ""updatedAt"": ""2026-02-15T10:30:00.000Z""
+  }
+}"
+7	Users	POST	/api/v1/users/sync-cognito	Yes (Any)	Sync Cognito user on sign-in	"{
+  ""phone"": ""+919876543210"",
+  ""email"": ""john@example.com""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""UserId"": ""1"",
+    ""CognitoUserId"": ""us-east-1:550e8400-e29b-41d4-a716-446655440000"",
+    ""Phone"": ""+919876543210"",
+    ""Email"": ""john@example.com"",
+    ""Status"": ""active"",
+    ""CreatedDate"": ""2026-02-15T10:30:00.000Z"",
+    ""ModifiedDate"": ""2026-02-15T10:30:00.000Z""
+  }
+}"
+8	Users	GET	/api/v1/users/buddy-id/:buddyId	Yes (Any)	Get buddy ID mapping	—	"{
+  ""success"": true,
+  ""data"": {
+    ""buddyId"": ""1""
+  }
+}"
+9	Users	GET	/api/v1/users/:buddyId/dashboard	Yes (Any)	Get user dashboard	—	"{
+  ""success"": true,
+  ""data"": {
+    ""profile"": {
+      ""UserId"": ""1"",
+      ""CognitoUserId"": ""us-east-1:550e8400"",
+      ""Phone"": ""+919876543210"",
+      ""Email"": ""john@example.com"",
+      ""Status"": ""active"",
+      ""TotalOrders"": 5,
+      ""ActiveOrders"": 2,
+      ""CompletedOrders"": 3,
+      ""CancelledOrders"": 0,
+      ""TotalSpent"": 15000,
+      ""AverageOrderValue"": 3000,
+      ""DaysSinceRegistration"": 31,
+      ""LastOrderDate"": ""2026-02-14T15:45:00.000Z"",
+      ""TotalAddresses"": 2,
+      ""TotalPreferences"": 3
+    },
+    ""addresses"": [
+      {
+        ""AddressId"": ""addr-001"",
+        ""UserId"": ""1"",
+        ""Address"": ""123 Main St"",
+        ""AddressType"": ""home"",
+        ""AddressLine1"": ""123 Main St"",
+        ""AddressLine2"": ""Apt 4B"",
+        ""City"": ""Bangalore"",
+        ""State"": ""Karnataka"",
+        ""Country"": ""India"",
+        ""PostalCode"": ""560001"",
+        ""Latitude"": 12.9716,
+        ""Longitude"": 77.5946,
+        ""IsDefault"": true,
+        ""IsActive"": true
+      }
+    ],
+    ""preferences"": [
+      {
+        ""PreferenceId"": ""pref-001"",
+        ""UserId"": ""1"",
+        ""PreferenceKey"": ""delivery_time"",
+        ""PreferenceValue"": ""morning"",
+        ""PreferenceType"": ""delivery"",
+        ""Priority"": 1,
+        ""IsActive"": true
+      }
+    ],
+    ""activeOrders"": [
+      {
+        ""OrderId"": ""ord-001"",
+        ""OrderName"": ""Grocery Delivery"",
+        ""OrderStatus"": ""in_progress"",
+        ""RiskLevel"": ""low"",
+        ""IsBlocked"": false,
+        ""VendorId"": ""vendor-001"",
+        ""VendorName"": ""Fresh Grocery"",
+        ""PaymentId"": ""pay-001"",
+        ""Amount"": 2500,
+        ""Currency"": ""INR"",
+        ""PaymentStatus"": ""success""
+      }
+    ],
+    ""dashboardContent"": [
+      {
+        ""ContentId"": ""content-001"",
+        ""ContentType"": ""promotion"",
+        ""Title"": ""50% Off Fresh Produce"",
+        ""Description"": ""Limited time offer"",
+        ""ImageUrl"": ""https://example.com/image.jpg"",
+        ""Priority"": 1
+      }
+    ],
+    ""recentOrders"": [
+      {
+        ""OrderId"": ""ord-002"",
+        ""OrderName"": ""Electronics"",
+        ""OrderStatus"": ""completed"",
+        ""VendorName"": ""Tech Store"",
+        ""Amount"": 5000,
+        ""Currency"": ""INR""
+      }
+    ],
+    ""insights"": {
+      ""UserId"": ""1"",
+      ""FavoriteCategories"": ""grocery,food"",
+      ""FavoriteVendors"": ""Fresh Grocery"",
+      ""PreferredPaymentMethods"": ""online,upi""
+    }
+  }
+}"
+10	Users	GET	/api/v1/users/:buddyId/explore	Yes (Any)	Get explore sections	—	"{
+  ""success"": true,
+  ""data"": {
+    ""moods"": [
+      {
+        ""MoodId"": ""mood-001"",
+        ""MoodName"": ""Lazy"",
+        ""MoodEmoji"": ""😴"",
+        ""MoodColor"": ""#FFB6C1"",
+        ""DisplayOrder"": 1,
+        ""ContentCount"": 25
+      }
+    ],
+    ""needs"": [
+      {
+        ""NeedId"": ""need-001"",
+        ""NeedName"": ""Groceries"",
+        ""NeedIcon"": ""🛒"",
+        ""NeedColor"": ""#90EE90"",
+        ""DisplayOrder"": 1,
+        ""ContentCount"": 150
+      }
+    ],
+    ""categories"": [
+      {
+        ""CategoryId"": ""cat-001"",
+        ""CategoryName"": ""Essentials"",
+        ""RiskLevel"": ""low"",
+        ""ContentCount"": 500,
+        ""MinPrice"": 100,
+        ""CategoryImage"": ""https://example.com/essentials.jpg""
+      }
+    ],
+    ""recentInteractions"": [
+      {
+        ""ContentId"": ""content-001"",
+        ""Title"": ""Fresh Vegetables"",
+        ""ImageUrl"": ""https://example.com/vegetables.jpg"",
+        ""ContentType"": ""product"",
+        ""InteractionType"": ""view"",
+        ""InteractionDate"": ""2026-02-15T10:00:00.000Z""
+      }
+    ]
+  }
+}"
+11	Users	POST	/api/v1/users/:buddyId/address	Yes (Any)	Add user address	"{
+  ""address"": ""123 Main Street, Apt 4B"",
+  ""addressType"": ""home"",
+  ""addressLine1"": ""123 Main Street"",
+  ""addressLine2"": ""Apt 4B"",
+  ""city"": ""Bangalore"",
+  ""state"": ""Karnataka"",
+  ""country"": ""India"",
+  ""postalCode"": ""560001"",
+  ""latitude"": 12.9716,
+  ""longitude"": 77.5946,
+  ""isDefault"": true
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""AddressId"": ""addr-001"",
+    ""UserId"": ""1"",
+    ""Address"": ""123 Main Street, Apt 4B"",
+    ""AddressType"": ""home"",
+    ""AddressLine1"": ""123 Main Street"",
+    ""AddressLine2"": ""Apt 4B"",
+    ""City"": ""Bangalore"",
+    ""State"": ""Karnataka"",
+    ""Country"": ""India"",
+    ""PostalCode"": ""560001"",
+    ""Latitude"": 12.9716,
+    ""Longitude"": 77.5946,
+    ""IsDefault"": true,
+    ""IsActive"": true,
+    ""CreatedDate"": ""2026-02-15T10:30:00.000Z"",
+    ""ModifiedDate"": ""2026-02-15T10:30:00.000Z""
+  }
+}"
+12	Users	DELETE	/api/v1/users/:buddyId/address/:addressId	Yes (Any)	Delete user address. Query: hardDelete?=boolean	—	"{
+  ""success"": true,
+  ""data"": {
+    ""AddressId"": ""addr-001"",
+    ""Message"": ""Address deleted successfully""
+  },
+  ""message"": ""Address deleted successfully""
+}"
+13	Users	POST	/api/v1/users/:buddyId/preferences	Yes (Any)	Add user preference	"{
+  ""preferenceKey"": ""delivery_time"",
+  ""preferenceValue"": ""morning"",
+  ""preferenceType"": ""delivery"",
+  ""priority"": 1
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""PreferenceId"": ""pref-001"",
+    ""UserId"": ""1"",
+    ""PreferenceKey"": ""delivery_time"",
+    ""PreferenceValue"": ""morning"",
+    ""PreferenceType"": ""delivery"",
+    ""Priority"": 1,
+    ""IsActive"": true,
+    ""CreatedDate"": ""2026-02-15T10:30:00.000Z"",
+    ""ModifiedDate"": ""2026-02-15T10:30:00.000Z""
+  }
+}"
+14	Users	POST	/api/v1/users/:buddyId/preferences/delete	Yes (Any)	Delete user preference	"{
+  ""preferenceId"": ""pref-001"",
+  ""preferenceKey"": ""delivery_time"",
+  ""hardDelete"": false
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""DeletedCount"": 1,
+    ""Message"": ""Preference deleted successfully""
+  },
+  ""message"": ""Preference deleted successfully""
+}"
+15	Users	POST	/api/v1/users/orders	Yes (Any)	Upsert order with payment	"{
+  ""paymentId"": ""pay-001"",
+  ""paymentMode"": ""online"",
+  ""amount"": 2500,
+  ""currency"": ""INR"",
+  ""gateway"": ""cashfree"",
+  ""paymentStatus"": ""success"",
+  ""orderId"": ""ord-001"",
+  ""orderName"": ""Grocery Delivery"",
+  ""productId"": ""prod-001"",
+  ""partnerId"": ""partner-001"",
+  ""vendorId"": ""vendor-001"",
+  ""userId"": ""1"",
+  ""orderStatus"": ""confirmed"",
+  ""riskLevel"": ""low"",
+  ""isBlocked"": false
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""orderId"": ""ord-001"",
+    ""paymentId"": ""pay-001"",
+    ""status"": ""success"",
+    ""message"": ""Order created successfully""
+  },
+  ""message"": ""Order created successfully""
+}"
+16	Users	GET	/api/v1/users/	Yes (Admin)	List all users. Query: limit?=100, offset?=0	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""id"": 1,
+      ""cognitoId"": ""us-east-1:550e8400"",
+      ""email"": ""john@example.com"",
+      ""firstName"": ""John"",
+      ""lastName"": ""Doe"",
+      ""phoneNumber"": ""+919876543210"",
+      ""userType"": ""user"",
+      ""status"": ""active"",
+      ""createdAt"": ""2026-01-15T08:00:00.000Z"",
+      ""updatedAt"": ""2026-02-15T10:30:00.000Z""
+    }
+  ],
+  ""meta"": {
+    ""total"": 150,
+    ""limit"": 100,
+    ""offset"": 0
+  }
+}"
+17	Users	GET	/api/v1/users/:id	Yes (Admin)	Get user by ID	—	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 1,
+    ""cognitoId"": ""us-east-1:550e8400"",
+    ""email"": ""john@example.com"",
+    ""firstName"": ""John"",
+    ""lastName"": ""Doe"",
+    ""phoneNumber"": ""+919876543210"",
+    ""userType"": ""user"",
+    ""status"": ""active""
+  }
+}"
+18	Users	DELETE	/api/v1/users/:id	Yes (Admin)	Delete user	—	"{
+  ""success"": true,
+  ""message"": ""User deleted""
+}"
+19	Vendors	GET	/api/v1/vendors/	No	List all vendors. Query: limit?=100, offset?=0	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""id"": 1,
+      ""userId"": 1,
+      ""businessName"": ""Fresh Grocery"",
+      ""businessType"": ""retail"",
+      ""description"": ""Fresh vegetables and fruits"",
+      ""address"": ""456 Market Street"",
+      ""city"": ""Bangalore"",
+      ""state"": ""Karnataka"",
+      ""pincode"": ""560001"",
+      ""gstNumber"": ""18AABCU9603R1Z5"",
+      ""status"": ""approved""
+    }
+  ],
+  ""meta"": {
+    ""total"": 50,
+    ""limit"": 100,
+    ""offset"": 0
+  }
+}"
+20	Vendors	GET	/api/v1/vendors/:id	No	Get vendor by ID	—	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 1,
+    ""userId"": 1,
+    ""businessName"": ""Fresh Grocery"",
+    ""businessType"": ""retail"",
+    ""description"": ""Fresh vegetables and fruits"",
+    ""address"": ""456 Market Street"",
+    ""city"": ""Bangalore"",
+    ""state"": ""Karnataka"",
+    ""pincode"": ""560001"",
+    ""gstNumber"": ""18AABCU9603R1Z5"",
+    ""status"": ""approved""
+  }
+}"
+21	Vendors	GET	/api/v1/vendors/me	Yes (Any)	Get current vendor profile	—	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 1,
+    ""userId"": 1,
+    ""businessName"": ""Fresh Grocery"",
+    ""businessType"": ""retail"",
+    ""description"": ""Fresh vegetables and fruits"",
+    ""address"": ""456 Market Street"",
+    ""city"": ""Bangalore"",
+    ""state"": ""Karnataka"",
+    ""pincode"": ""560001"",
+    ""gstNumber"": ""18AABCU9603R1Z5"",
+    ""status"": ""approved""
+  }
+}"
+22	Vendors	POST	/api/v1/vendors/me	Yes (Any)	Create vendor profile	"{
+  ""businessName"": ""Fresh Grocery"",
+  ""businessType"": ""retail"",
+  ""description"": ""Fresh vegetables and fruits"",
+  ""address"": ""456 Market Street"",
+  ""city"": ""Bangalore"",
+  ""state"": ""Karnataka"",
+  ""pincode"": ""560001"",
+  ""gstNumber"": ""18AABCU9603R1Z5""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 1,
+    ""userId"": 1,
+    ""businessName"": ""Fresh Grocery"",
+    ""businessType"": ""retail"",
+    ""description"": ""Fresh vegetables and fruits"",
+    ""address"": ""456 Market Street"",
+    ""city"": ""Bangalore"",
+    ""state"": ""Karnataka"",
+    ""pincode"": ""560001"",
+    ""gstNumber"": ""18AABCU9603R1Z5"",
+    ""status"": ""pending""
+  }
+}"
+23	Vendors	PUT	/api/v1/vendors/me	Yes (Any)	Update vendor profile	"{
+  ""businessName"": ""Fresh Grocery Store"",
+  ""businessType"": ""retail"",
+  ""description"": ""Fresh vegetables, fruits, and organic"",
+  ""address"": ""456 Market Street, Main Plaza"",
+  ""city"": ""Bangalore"",
+  ""state"": ""Karnataka"",
+  ""pincode"": ""560001"",
+  ""gstNumber"": ""18AABCU9603R1Z5""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 1,
+    ""userId"": 1,
+    ""businessName"": ""Fresh Grocery Store"",
+    ""businessType"": ""retail"",
+    ""status"": ""approved"",
+    ""updatedAt"": ""2026-02-15T10:35:00.000Z""
+  }
+}"
+24	Vendors	GET	/api/v1/vendors/products/voice-search	Yes (Any)	Voice search. Query: categories?, subCategories?, productNames?, day?, hourTime?	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""EntityId"": ""ent-001"",
+      ""EntityName"": ""Fresh Grocery"",
+      ""Address"": ""456 Market Street"",
+      ""VendorId"": ""vendor-001"",
+      ""ServiceType"": ""grocery"",
+      ""WorkingDays"": ""Mon-Sun"",
+      ""WorkingHours"": ""06:00-23:00"",
+      ""ProductId"": ""prod-001"",
+      ""ProductName"": ""Fresh Tomatoes"",
+      ""CategoryName"": ""Essentials"",
+      ""SubCategoryName"": ""Vegetables"",
+      ""VendorRating"": 4.5,
+      ""ProductRating"": 4.2
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+25	Vendors	GET	/api/v1/vendors/:vendorId/live-orders	Yes (Vendor)	Get vendor live orders	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""VendorId"": ""vendor-001"",
+      ""OrderId"": ""ord-001"",
+      ""OrderName"": ""Grocery Order #1"",
+      ""OrderStatus"": ""in_progress"",
+      ""ProductName"": ""Fresh Vegetables Bundle"",
+      ""ProductPricing"": 500,
+      ""PaymentMode"": ""online""
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+26	Vendors	GET	/api/v1/vendors/check/phone	Yes (Any)	Check vendor by phone. Query: phone (required)	—	"{
+  ""success"": true,
+  ""data"": {
+    ""EntityId"": ""ent-001"",
+    ""EntityName"": ""Fresh Grocery"",
+    ""Address"": ""456 Market Street"",
+    ""Email"": ""vendor@freshgrocery.com"",
+    ""PrimaryContactName"": ""John Smith"",
+    ""Phone"": ""+919876543211"",
+    ""VendorId"": ""vendor-001"",
+    ""ServiceType"": ""grocery"",
+    ""WorkingDays"": ""Mon-Sun"",
+    ""WorkingHours"": ""06:00-23:00"",
+    ""SubscriptionId"": ""sub-001"",
+    ""PlanType"": ""ANNUAL"",
+    ""Amount"": 9999,
+    ""PaymentStatus"": ""success"",
+    ""OnBoarded"": true
+  }
+}"
+27	Vendors	POST	/api/v1/vendors/orders/status	Yes (Any)	Update order status	"{
+  ""orderId"": ""ord-001"",
+  ""orderStatus"": ""completed""
+}"	"{
+  ""success"": true,
+  ""message"": ""Order status updated successfully""
+}"
+28	Vendors	GET	/api/v1/vendors/:vendorId/earnings	Yes (Vendor)	Get vendor earnings. Query: timePeriod? (TODAY|WEEKLY|MONTHLY|SIXMONTHS|YEARLY|LIFETIME), paymentStatus?, startDate? (ISO 8601), endDate? (ISO 8601), includeOrderDetails? ("true"/"false")	—	"{
+  ""success"": true,
+  ""data"": {
+    ""summary"": {
+      ""VendorId"": ""vendor-001"",
+      ""TimePeriod"": ""MONTHLY"",
+      ""TotalOrders"": 50,
+      ""SuccessfulOrders"": 48,
+      ""FailedOrders"": 2,
+      ""TotalEarnings"": 45000,
+      ""AverageEarningsPerOrder"": 900,
+      ""FirstOrderDate"": ""2026-02-01T08:00:00.000Z"",
+      ""LastOrderDate"": ""2026-02-15T18:30:00.000Z""
+    },
+    ""currencyBreakdown"": [
+      {
+        ""Currency"": ""INR"",
+        ""OrderCount"": 50,
+        ""SuccessfulEarnings"": 45000,
+        ""FailedAmount"": 500,
+        ""TotalAmount"": 45500
+      }
+    ],
+    ""orderDetails"": [
+      {
+        ""OrderId"": ""ord-001"",
+        ""OrderName"": ""Grocery Order #1"",
+        ""OrderStatus"": ""completed"",
+        ""PaymentId"": ""pay-001"",
+        ""Amount"": 900,
+        ""Currency"": ""INR"",
+        ""PaymentStatus"": ""success""
+      }
+    ]
+  }
+}"
+29	Vendors	POST	/api/v1/vendors/products/manage	Yes (Vendor)	Manage vendor product. action: UPSERT|DEACTIVATE|UPDATE_AVAILABILITY	"{
+  ""vendorId"": ""vendor-001"",
+  ""productId"": ""prod-001"",
+  ""productPricing"": 500,
+  ""surgeCharge"": 50,
+  ""tax"": 50,
+  ""isAvailable"": true,
+  ""isProductServiceable"": true,
+  ""action"": ""UPSERT""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""returnValue"": 0
+  },
+  ""message"": ""Product managed successfully""
+}"
+30	Vendors	POST	/api/v1/vendors/categories/manage	Yes (Vendor)	Manage vendor category. action: ADD|UPDATE|DELETE	"{
+  ""vendorId"": ""vendor-001"",
+  ""categoryName"": ""Essentials"",
+  ""categoryId"": ""cat-001"",
+  ""subCategoryId"": ""subcat-001"",
+  ""subCategoryName"": ""Vegetables"",
+  ""primaryContactName"": ""John Smith"",
+  ""phone"": ""+919876543211"",
+  ""email"": ""vendor@freshgrocery.com"",
+  ""entityId"": ""ent-001"",
+  ""workingDays"": ""Mon-Sun"",
+  ""workingHours"": ""06:00-23:00"",
+  ""serviceType"": ""grocery"",
+  ""entityType"": ""retail"",
+  ""action"": ""ADD"",
+  ""productId"": ""prod-001"",
+  ""productPricing"": 500,
+  ""surgeCharge"": 50,
+  ""tax"": 50,
+  ""isAvailable"": true,
+  ""isProductServiceable"": true,
+  ""productAction"": ""UPSERT""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""returnValue"": 0,
+    ""productResult"": null
+  },
+  ""message"": ""Category managed successfully""
+}"
+31	Vendors	POST	/api/v1/vendors/subscriptions/manage	Yes (Vendor)	Manage vendor subscription. planType: MONTHLY|QUARTERLY|ANNUAL	"{
+  ""vendorId"": ""vendor-001"",
+  ""subscriptionDetails"": {
+    ""planType"": ""ANNUAL"",
+    ""orderId"": ""sub-ord-001""
+  },
+  ""paymentDetails"": {
+    ""amount"": 9999,
+    ""currency"": ""INR"",
+    ""gateway"": ""cashfree"",
+    ""paymentStatus"": ""success""
+  }
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""vendorId"": ""vendor-001"",
+    ""subscriptionId"": ""sub-001""
+  },
+  ""message"": ""Subscription managed successfully""
+}"
+32	Vendors	POST	/api/v1/vendors/onboarding	Yes (Any)	Complete vendor onboarding. planType: MONTHLY|QUARTERLY|ANNUAL	"{
+  ""entityDetails"": {
+    ""entityName"": ""Fresh Grocery"",
+    ""country"": ""India"",
+    ""state"": ""Karnataka"",
+    ""city"": ""Bangalore"",
+    ""address"": ""456 Market Street"",
+    ""riskLevel"": ""low"",
+    ""longitude"": 77.5946,
+    ""latitude"": 12.9716
+  },
+  ""entityVendorDetails"": {
+    ""taxId"": ""18AABCU9603R1Z5"",
+    ""identifierId"": ""AADHAAR123456"",
+    ""identifierType"": ""aadhaar""
+  },
+  ""vendorDetails"": {
+    ""primaryContactName"": ""John Smith"",
+    ""phone"": ""+919876543211"",
+    ""email"": ""vendor@freshgrocery.com"",
+    ""categoryId"": ""cat-001"",
+    ""subCategoryId"": ""subcat-001"",
+    ""workingDays"": ""Mon-Sun"",
+    ""workingHours"": ""06:00-23:00"",
+    ""serviceType"": ""grocery"",
+    ""serviceStatusProvision"": ""immediate""
+  },
+  ""products"": [
+    {
+      ""productId"": ""prod-001"",
+      ""productPricing"": 500,
+      ""riskLevel"": ""low"",
+      ""isAvailable"": true,
+      ""isProductServiceable"": true,
+      ""surgeCharge"": 50,
+      ""tax"": 50
+    }
+  ],
+  ""subscriptionDetails"": {
+    ""planType"": ""ANNUAL"",
+    ""orderId"": ""sub-ord-001""
+  },
+  ""paymentDetails"": {
+    ""amount"": 9999,
+    ""currency"": ""INR"",
+    ""gateway"": ""cashfree"",
+    ""paymentStatus"": ""success""
+  },
+  ""documents"": [
+    {
+      ""documentType"": ""business_registration"",
+      ""documentUrl"": ""https://s3.amazonaws.com/bucket/docs/reg.pdf"",
+      ""documentName"": ""business_registration.pdf""
+    }
+  ],
+  ""approvalDetails"": {
+    ""approvalMode"": ""auto"",
+    ""entityType"": ""retail""
+  }
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""entityId"": ""ent-001"",
+    ""vendorId"": ""vendor-001"",
+    ""subscriptionId"": ""sub-001""
+  },
+  ""message"": ""Vendor onboarding completed successfully""
+}"
+33	Vendors	GET	/api/v1/vendors/:vendorId/profile/:entityId	Yes (Any)	Get vendor profile details	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""EntityId"": ""ent-001"",
+      ""EntityName"": ""Fresh Grocery"",
+      ""Address"": ""456 Market Street"",
+      ""Email"": ""vendor@freshgrocery.com"",
+      ""PrimaryContactName"": ""John Smith"",
+      ""Phone"": ""+919876543211"",
+      ""VendorId"": ""vendor-001"",
+      ""ServiceType"": ""grocery"",
+      ""WorkingDays"": ""Mon-Sun"",
+      ""WorkingHours"": ""06:00-23:00"",
+      ""ProductId"": ""prod-001"",
+      ""ProductName"": ""Fresh Tomatoes"",
+      ""CategoryName"": ""Essentials"",
+      ""SubCategoryName"": ""Vegetables"",
+      ""VendorRating"": 4.5,
+      ""ProductRating"": 4.2
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+34	Vendors	POST	/api/v1/vendors/invoice	Yes (Vendor)	Get partner invoice	"{
+  ""vendorId"": ""vendor-001"",
+  ""entityId"": ""ent-001"",
+  ""subscriptionId"": ""sub-001""
+}"	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""VendorId"": ""vendor-001"",
+      ""PrimaryContactName"": ""John Smith"",
+      ""Email"": ""vendor@freshgrocery.com"",
+      ""Phone"": ""+919876543211"",
+      ""Address"": ""456 Market Street"",
+      ""EntityName"": ""Fresh Grocery"",
+      ""Country"": ""India"",
+      ""State"": ""Karnataka"",
+      ""City"": ""Bangalore"",
+      ""OrderId"": ""sub-ord-001"",
+      ""PlanType"": ""ANNUAL"",
+      ""VendorSubscriptionId"": ""sub-001"",
+      ""Gateway"": ""cashfree"",
+      ""Amount"": 9999,
+      ""PaymentStatus"": ""success"",
+      ""CategoryName"": ""Essentials""
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+35	Vendors	GET	/api/v1/vendors/:vendorId/orders-by-status	Yes (Vendor)	Get orders by status. Query: orderStatus?, riskLevel?, isBlocked? ("true"/"false"), startDate? (ISO 8601), endDate? (ISO 8601), includePaymentDetails? ("true"/"false")	—	"{
+  ""success"": true,
+  ""data"": {
+    ""summary"": {
+      ""VendorId"": ""vendor-001"",
+      ""TotalOrders"": 50,
+      ""PendingOrders"": 2,
+      ""AcceptedOrders"": 5,
+      ""InProgressOrders"": 8,
+      ""CompletedOrders"": 30,
+      ""CancelledOrders"": 2,
+      ""BlockedOrders"": 0,
+      ""HighRiskOrders"": 1,
+      ""MediumRiskOrders"": 5,
+      ""LowRiskOrders"": 44
+    },
+    ""orders"": [
+      {
+        ""OrderId"": ""ord-001"",
+        ""OrderName"": ""Grocery Order #1"",
+        ""OrderStatus"": ""completed"",
+        ""RiskLevel"": ""low"",
+        ""IsBlocked"": false,
+        ""Amount"": 900,
+        ""Currency"": ""INR"",
+        ""PaymentStatus"": ""success""
+      }
+    ],
+    ""statusCounts"": [
+      {
+        ""OrderStatus"": ""completed"",
+        ""OrderCount"": 30,
+        ""BlockedCount"": 0,
+        ""HighRiskCount"": 0
+      }
+    ]
+  }
+}"
+36	Vendors	PUT	/api/v1/vendors/orders/update-status	Yes (Vendor)	Update order status by vendor	"{
+  ""orderId"": ""ord-001"",
+  ""vendorId"": ""vendor-001"",
+  ""newOrderStatus"": ""completed"",
+  ""updateRiskLevel"": ""low"",
+  ""updateIsBlocked"": false,
+  ""remarks"": ""Order completed successfully""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""Status"": ""SUCCESS"",
+    ""Message"": ""Order status updated successfully"",
+    ""OrderId"": ""ord-001"",
+    ""VendorId"": ""vendor-001"",
+    ""PreviousStatus"": ""in_progress"",
+    ""NewStatus"": ""completed"",
+    ""PreviousRiskLevel"": ""low"",
+    ""NewRiskLevel"": ""low"",
+    ""PreviousIsBlocked"": false,
+    ""NewIsBlocked"": false,
+    ""Remarks"": ""Order completed successfully"",
+    ""UpdatedDateTime"": ""2026-02-15T18:30:00.000Z""
+  },
+  ""message"": ""Order status updated successfully""
+}"
+37	Vendors	POST	/api/v1/vendors/:vendorId/documents/upload	Yes (Vendor)	Upload single document (multipart/form-data: file)	"multipart/form-data
+Field: file (binary)"	"{
+  ""success"": true,
+  ""data"": {
+    ""key"": ""vendors/vendor-001/documents/document.pdf"",
+    ""url"": ""https://s3.amazonaws.com/bucket/vendors/vendor-001/documents/document.pdf"",
+    ""bucket"": ""heibuddy-bucket"",
+    ""fileName"": ""document.pdf"",
+    ""fileSize"": 102400,
+    ""uploadedAt"": ""2026-02-15T10:30:00.000Z""
+  },
+  ""message"": ""Document uploaded successfully""
+}"
+38	Vendors	POST	/api/v1/vendors/:vendorId/documents/upload-multiple	Yes (Vendor)	Upload multiple documents max 5 (multipart/form-data: files)	"multipart/form-data
+Field: files (binary[], max 5)"	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""key"": ""vendors/vendor-001/documents/doc1.pdf"",
+      ""url"": ""https://s3.amazonaws.com/bucket/vendors/vendor-001/documents/doc1.pdf"",
+      ""fileName"": ""doc1.pdf"",
+      ""fileSize"": 102400,
+      ""uploadedAt"": ""2026-02-15T10:30:00.000Z""
+    }
+  ],
+  ""message"": ""1 document(s) uploaded successfully""
+}"
+39	Vendors	POST	/api/v1/vendors/:vendorId/documents/presigned-upload	Yes (Vendor)	Get presigned URL for upload	"{
+  ""fileName"": ""business_registration.pdf"",
+  ""contentType"": ""application/pdf""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""uploadUrl"": ""https://s3.amazonaws.com/bucket/...?X-Amz-Algorithm=AWS4-HMAC-SHA256&..."",
+    ""downloadUrl"": ""https://s3.amazonaws.com/bucket/...?X-Amz-Algorithm=AWS4-HMAC-SHA256&..."",
+    ""s3Key"": ""vendors/vendor-001/documents/business_registration.pdf"",
+    ""expiresIn"": 3600
+  }
+}"
+40	Vendors	GET	/api/v1/vendors/:vendorId/documents/download-url	Yes (Vendor)	Get document download URL. Query: key (required)	—	"{
+  ""success"": true,
+  ""data"": {
+    ""downloadUrl"": ""https://s3.amazonaws.com/bucket/...?X-Amz-Algorithm=AWS4-HMAC-SHA256&..."",
+    ""expiresIn"": 3600
+  }
+}"
+41	Vendors	GET	/api/v1/vendors/:vendorId/documents	Yes (Vendor)	List vendor documents	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""key"": ""vendors/vendor-001/documents/doc1.pdf"",
+      ""fileName"": ""doc1.pdf"",
+      ""fileSize"": 102400,
+      ""uploadedAt"": ""2026-02-15T10:30:00.000Z""
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+42	Vendors	DELETE	/api/v1/vendors/:vendorId/documents/:fileName	Yes (Vendor)	Delete vendor document	—	"{
+  ""success"": true,
+  ""message"": ""Document deleted successfully""
+}"
+43	Vendors	GET	/api/v1/vendors/admin/pending	Yes (Admin)	List pending vendors. Query: limit?=100, offset?=0	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""id"": 2,
+      ""userId"": 2,
+      ""businessName"": ""Quick Food"",
+      ""businessType"": ""restaurant"",
+      ""status"": ""pending""
+    }
+  ]
+}"
+44	Vendors	POST	/api/v1/vendors/:id/approve	Yes (Admin)	Approve vendor	—	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 2,
+    ""businessName"": ""Quick Food"",
+    ""status"": ""approved""
+  },
+  ""message"": ""Vendor approved""
+}"
+45	Vendors	POST	/api/v1/vendors/:id/reject	Yes (Admin)	Reject vendor	—	"{
+  ""success"": true,
+  ""data"": {
+    ""id"": 2,
+    ""businessName"": ""Quick Food"",
+    ""status"": ""rejected""
+  },
+  ""message"": ""Vendor rejected""
+}"
+46	Vendors	DELETE	/api/v1/vendors/:id	Yes (Admin)	Delete vendor	—	"{
+  ""success"": true,
+  ""message"": ""Vendor deleted""
+}"
+47	Orders	GET	/api/v1/orders/	Yes (Any)	Search orders. Query: productName?, vendorId?, orderId?	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""EntityName"": ""Fresh Grocery"",
+      ""UserId"": ""1"",
+      ""ProductName"": ""Fresh Tomatoes"",
+      ""ProductPricing"": 500,
+      ""Tax"": 50,
+      ""SurgeCharge"": 50,
+      ""PaymentStatus"": ""success"",
+      ""PaymentMode"": ""online""
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+48	Orders	GET	/api/v1/orders/user/:userId	Yes (User)	Get all orders for user	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""EntityName"": ""Fresh Grocery"",
+      ""UserId"": ""1"",
+      ""ProductName"": ""Fresh Tomatoes"",
+      ""ProductPricing"": 500,
+      ""Tax"": 50,
+      ""SurgeCharge"": 50,
+      ""PaymentStatus"": ""success"",
+      ""PaymentMode"": ""online""
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+49	Orders	GET	/api/v1/orders/user/:userId/:orderId	Yes (User)	Get specific order for user	—	"{
+  ""success"": true,
+  ""data"": {
+    ""OrderId"": ""ord-001"",
+    ""OrderName"": ""Grocery Order #1"",
+    ""ProductId"": ""prod-001"",
+    ""PartnerId"": ""partner-001"",
+    ""VendorId"": ""vendor-001"",
+    ""UserId"": ""1"",
+    ""PaymentId"": ""pay-001"",
+    ""OrderStatus"": ""completed"",
+    ""RiskLevel"": ""low"",
+    ""IsBlocked"": false,
+    ""CreatedDate"": ""2026-02-15T08:00:00.000Z"",
+    ""ModifiedDate"": ""2026-02-15T18:30:00.000Z""
+  }
+}"
+50	Orders	GET	/api/v1/orders/vendor/:vendorId/:orderId	Yes (Vendor)	Get specific order for vendor	—	"{
+  ""success"": true,
+  ""data"": {
+    ""OrderId"": ""ord-001"",
+    ""OrderName"": ""Grocery Order #1"",
+    ""ProductId"": ""prod-001"",
+    ""PartnerId"": ""partner-001"",
+    ""VendorId"": ""vendor-001"",
+    ""UserId"": ""1"",
+    ""PaymentId"": ""pay-001"",
+    ""OrderStatus"": ""completed"",
+    ""RiskLevel"": ""low"",
+    ""IsBlocked"": false,
+    ""CreatedDate"": ""2026-02-15T08:00:00.000Z"",
+    ""ModifiedDate"": ""2026-02-15T18:30:00.000Z""
+  }
+}"
+51	Orders	POST	/api/v1/orders/CreateUpdateOrders/:userId	Yes (User)	Create/update orders	"{
+  ""orders"": [
+    {
+      ""orderId"": ""ord-001"",
+      ""orderName"": ""Grocery Order #1"",
+      ""productId"": ""prod-001"",
+      ""partnerId"": ""partner-001"",
+      ""vendorId"": ""vendor-001"",
+      ""userId"": ""1"",
+      ""paymentId"": ""pay-001"",
+      ""orderStatus"": ""confirmed"",
+      ""riskLevel"": ""low"",
+      ""isBlocked"": false
+    }
+  ]
+}"	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""OrderId"": ""ord-001"",
+      ""Action"": ""INSERT""
+    }
+  ],
+  ""meta"": {
+    ""count"": 1,
+    ""inserted"": 1,
+    ""updated"": 0
+  }
+}"
+52	Payments	POST	/api/v1/payments/webhook	No (Signature verified)	Cashfree payment webhook. Header: x-webhook-signature (required)	"{
+  ""data"": {
+    ""payment"": {
+      ""cf_payment_id"": ""12345678"",
+      ""order_id"": ""ord-001"",
+      ""payment_currency"": ""INR"",
+      ""payment_amount"": 9999,
+      ""payment_status"": ""SUCCESS"",
+      ""payment_method"": {
+        ""upi"": {
+          ""channel"": ""upi"",
+          ""upi_id"": ""user@upi""
+        }
+      }
+    },
+    ""order"": {
+      ""order_id"": ""ord-001"",
+      ""order_amount"": 9999,
+      ""order_tags"": {
+        ""pan_number"": ""ABCDE1234F"",
+        ""plan_id"": ""ANNUAL""
+      }
+    },
+    ""customer_details"": {
+      ""customer_email"": ""john@example.com"",
+      ""customer_phone"": ""+919876543210""
+    }
+  },
+  ""event_time"": ""2026-02-15T10:30:00Z"",
+  ""type"": ""PAYMENT_SUCCESS_WEBHOOK""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""success"": true,
+    ""message"": ""Payment processed successfully"",
+    ""orderId"": ""ord-001"",
+    ""panNumber"": ""ABCDE1234F"",
+    ""status"": ""SUCCESS""
+  }
+}"
+53	Payments	POST	/api/v1/payments/initiate	Yes (Any)	Initiate payment	"{
+  ""panNumber"": ""ABCDE1234F"",
+  ""planId"": ""ANNUAL"",
+  ""amount"": 9999,
+  ""customerEmail"": ""john@example.com"",
+  ""customerPhone"": ""+919876543210"",
+  ""returnUrl"": ""https://app.heibuddy.com/payment-success""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""success"": true,
+    ""orderId"": ""ord-001"",
+    ""cfOrderId"": ""cf-ord-12345"",
+    ""paymentSessionId"": ""sess-12345"",
+    ""paymentLink"": ""https://checkout.cashfree.com/pay/sess-12345""
+  }
+}"
+54	Payments	GET	/api/v1/payments/status	Yes (Any)	Get payment status by PAN. Query: panNumber (required), orderId?	—	"{
+  ""success"": true,
+  ""data"": {
+    ""success"": true,
+    ""orderId"": ""ord-001"",
+    ""panNumber"": ""ABCDE1234F"",
+    ""status"": ""SUCCESS"",
+    ""amount"": 9999,
+    ""planId"": ""ANNUAL"",
+    ""customerEmail"": ""john@example.com"",
+    ""customerPhone"": ""+919876543210"",
+    ""paymentTime"": ""2026-02-15T10:30:00Z"",
+    ""cfPaymentId"": ""12345678"",
+    ""paymentMethod"": ""upi""
+  }
+}"
+55	Payments	GET	/api/v1/payments/:orderId	Yes (Any)	Get payment status by order ID	—	"{
+  ""success"": true,
+  ""data"": {
+    ""success"": true,
+    ""orderId"": ""ord-001"",
+    ""panNumber"": ""ABCDE1234F"",
+    ""status"": ""SUCCESS"",
+    ""amount"": 9999,
+    ""planId"": ""ANNUAL"",
+    ""customerEmail"": ""john@example.com"",
+    ""customerPhone"": ""+919876543210"",
+    ""paymentTime"": ""2026-02-15T10:30:00Z"",
+    ""cfPaymentId"": ""12345678"",
+    ""paymentMethod"": ""upi""
+  }
+}"
+56	Verification	POST	/api/v1/verification/pan	No	Verify PAN via Cashfree	"{
+  ""pan"": ""ABCDE1234F"",
+  ""name"": ""John Doe""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""pan"": ""ABCDE1234F"",
+    ""type"": ""Individual"",
+    ""reference_id"": 123456,
+    ""name_provided"": ""John Doe"",
+    ""registered_name"": ""John Doe"",
+    ""valid"": true,
+    ""message"": ""PAN is valid"",
+    ""name_match_score"": 95,
+    ""name_match_result"": ""match"",
+    ""pan_status"": ""Active""
+  }
+}"
+57	Verification	POST	/api/v1/verification/webhook/subscription-payment	No (Signature verified)	Cashfree subscription webhook. Header: x-webhook-signature (optional)	"{
+  ""data"": {
+    ""payment"": {
+      ""cf_payment_id"": ""12345678"",
+      ""order_id"": ""sub-ord-001"",
+      ""payment_amount"": 9999,
+      ""payment_status"": ""SUCCESS""
+    },
+    ""subscription"": {
+      ""subscription_id"": ""sub-001"",
+      ""plan_id"": ""plan-annual"",
+      ""subscription_status"": ""active""
+    },
+    ""order"": {
+      ""order_id"": ""sub-ord-001"",
+      ""order_tags"": {
+        ""vendor_id"": ""vendor-001"",
+        ""plan_type"": ""ANNUAL""
+      }
+    }
+  },
+  ""event_time"": ""2026-02-15T10:30:00Z"",
+  ""type"": ""SUBSCRIPTION_PAYMENT_SUCCESS_WEBHOOK""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""success"": true,
+    ""message"": ""Subscription payment processed successfully"",
+    ""eventType"": ""SUBSCRIPTION_PAYMENT_SUCCESS_WEBHOOK"",
+    ""subscriptionId"": ""sub-001""
+  }
+}"
+58	OTP	POST	/api/v1/otp/send	No	Send OTP via SNS. purpose: login|registration|verification (default: verification)	"{
+  ""phoneNumber"": ""+919876543210"",
+  ""purpose"": ""verification""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""message"": ""OTP sent successfully"",
+    ""expiresAt"": ""2026-02-15T10:40:00.000Z""
+  }
+}"
+59	OTP	POST	/api/v1/otp/verify	No	Verify OTP	"{
+  ""phoneNumber"": ""+919876543210"",
+  ""otp"": ""123456""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""message"": ""OTP verified successfully"",
+    ""verified"": true
+  }
+}"
+60	Audit & Admin	POST	/api/v1/audit/partner-status	Yes (Admin)	Update partner status	"{
+  ""decisionId"": ""decision-001"",
+  ""vendorId"": ""vendor-001"",
+  ""decision"": ""approved"",
+  ""reasonCodes"": ""KYC_VERIFIED,DOCUMENTS_APPROVED"",
+  ""entityType"": ""retail""
+}"	"{
+  ""success"": true,
+  ""message"": ""Partner status updated successfully""
+}"
+61	Audit & Admin	POST	/api/v1/audit/vendor-assurance	Yes (Admin)	Manage vendor assurance weights	"{
+  ""vendorId"": ""vendor-001"",
+  ""weightBehavioralIntegrity"": 0.25,
+  ""weightUsageConsistency"": 0.2,
+  ""weightDocumentConfidence"": 0.2,
+  ""weightDeliveryReliability"": 0.2,
+  ""weightYearsYield"": 0.15
+}"	"{
+  ""success"": true,
+  ""message"": ""Vendor verified successfully""
+}"
+62	Audit & Admin	GET	/api/v1/audit/entity-types/:categoryName	Yes (Admin)	Get entity types by category	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""entityTypeId"": ""etype-001"",
+      ""entityTypeName"": ""Sole Proprietor"",
+      ""categoryId"": ""cat-001"",
+      ""categoryName"": ""Essentials"",
+      ""riskLevel"": ""low"",
+      ""isBlocked"": false
+    }
+  ]
+}"
+63	Audit & Admin	GET	/api/v1/audit/categories/active	Yes (Admin)	Get active categories	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""categoryId"": ""cat-001"",
+      ""categoryName"": ""Essentials"",
+      ""riskLevel"": ""low"",
+      ""createdDate"": ""2026-01-15T08:00:00.000Z""
+    }
+  ]
+}"
+64	Audit & Admin	GET	/api/v1/audit/subcategories/:categoryId	Yes (Admin)	Get subcategories	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""subCategoryId"": ""subcat-001"",
+      ""subCategoryName"": ""Vegetables"",
+      ""categoryId"": ""cat-001"",
+      ""riskLevel"": ""low""
+    }
+  ]
+}"
+65	Audit & Admin	POST	/api/v1/audit/categories/upsert	Yes (Admin)	Upsert category/subcategory	"{
+  ""categoryId"": ""cat-001"",
+  ""categoryName"": ""Essentials"",
+  ""categoryRiskLevel"": ""low"",
+  ""categoryIsBlocked"": false,
+  ""subCategoryId"": ""subcat-001"",
+  ""subCategoryName"": ""Vegetables"",
+  ""subCategoryRiskLevel"": ""low"",
+  ""subCategoryIsBlocked"": false
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""categoryId"": ""cat-001"",
+    ""subCategoryId"": ""subcat-001""
+  },
+  ""message"": ""Category created successfully""
+}"
+66	Audit & Admin	GET	/api/v1/audit/dashboard/statistics	Yes (Admin)	Get dashboard stats. Query: fromDate?, toDate?	—	"{
+  ""success"": true,
+  ""data"": {
+    ""metrics"": [
+      {
+        ""MetricType"": ""total_vendors"",
+        ""CurrentValue"": 150,
+        ""ChangeFromLastPeriod"": 10,
+        ""PercentageChange"": 7.14
+      }
+    ],
+    ""recentActivities"": [
+      {
+        ""Name"": ""John Smith"",
+        ""AccessRole"": ""vendor"",
+        ""Request"": ""Vendor Onboarding"",
+        ""Status"": ""approved"",
+        ""ActivityDate"": ""2026-02-15T10:30:00.000Z""
+      }
+    ],
+    ""auditCompliance"": [
+      {
+        ""AuditStatus"": ""compliant"",
+        ""Count"": 140,
+        ""Percentage"": 93.33
+      }
+    ],
+    ""vendorManagement"": [
+      {
+        ""VendorName"": ""Fresh Grocery"",
+        ""Category"": ""Essentials"",
+        ""Request"": ""Profile Update"",
+        ""Status"": ""pending""
+      }
+    ],
+    ""categoryManagement"": [
+      {
+        ""Category"": ""Essentials"",
+        ""Description"": ""Daily essentials and groceries"",
+        ""Items"": 500
+      }
+    ]
+  }
+}"
+67	Audit & Admin	POST	/api/v1/audit/ratings/:userId/upsert	Yes (User)	Upsert user ratings	"{
+  ""ratings"": [
+    {
+      ""userRatingId"": ""rating-001"",
+      ""userId"": ""1"",
+      ""orderId"": ""ord-001"",
+      ""vendorId"": ""vendor-001"",
+      ""productId"": ""prod-001"",
+      ""vendorRating"": 4.5,
+      ""productRating"": 4.2,
+      ""reviewComments"": ""Great quality and fast delivery""
+    }
+  ]
+}"	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""Action"": ""INSERT"",
+      ""UserRatingId"": ""rating-001""
+    }
+  ]
+}"
+68	Chat	GET	/api/v1/chat/rooms	Yes (Any)	List active chat rooms	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""ChatRoomId"": ""room-001"",
+      ""OrderId"": ""ord-001"",
+      ""Status"": ""active"",
+      ""CreatedAt"": ""2026-02-15T10:00:00.000Z"",
+      ""UpdatedAt"": ""2026-02-15T10:30:00.000Z"",
+      ""ClosedAt"": null,
+      ""participants"": [
+        {
+          ""ChatParticipantId"": ""part-001"",
+          ""ChatRoomId"": ""room-001"",
+          ""UserId"": ""us-east-1:550e8400"",
+          ""Role"": ""customer"",
+          ""JoinedAt"": ""2026-02-15T10:00:00.000Z""
+        }
+      ],
+      ""lastMessage"": {
+        ""ChatMessageId"": ""msg-001"",
+        ""Content"": ""When will the order arrive?"",
+        ""SenderRole"": ""customer"",
+        ""CreatedAt"": ""2026-02-15T10:30:00.000Z""
+      },
+      ""unreadCount"": 0
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+69	Chat	POST	/api/v1/chat/rooms	Yes (Any)	Create / get chat room	"{
+  ""orderId"": ""ord-001""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""ChatRoomId"": ""room-001"",
+    ""OrderId"": ""ord-001"",
+    ""Status"": ""active"",
+    ""CreatedAt"": ""2026-02-15T10:00:00.000Z"",
+    ""UpdatedAt"": ""2026-02-15T10:00:00.000Z"",
+    ""ClosedAt"": null,
+    ""participants"": [
+      {
+        ""ChatParticipantId"": ""part-001"",
+        ""ChatRoomId"": ""room-001"",
+        ""UserId"": ""us-east-1:550e8400"",
+        ""Role"": ""customer"",
+        ""JoinedAt"": ""2026-02-15T10:00:00.000Z""
+      }
+    ]
+  }
+}"
+70	Chat	GET	/api/v1/chat/rooms/:chatRoomId	Yes (Any)	Get room details	—	"{
+  ""success"": true,
+  ""data"": {
+    ""ChatRoomId"": ""room-001"",
+    ""OrderId"": ""ord-001"",
+    ""Status"": ""active"",
+    ""participants"": [
+      {
+        ""ChatParticipantId"": ""part-001"",
+        ""UserId"": ""us-east-1:550e8400"",
+        ""Role"": ""customer""
+      }
+    ],
+    ""unreadCount"": 0
+  }
+}"
+71	Chat	GET	/api/v1/chat/rooms/:chatRoomId/messages	Yes (Any)	Get messages. Query: limit? (1-100, default 50), before? (messageId)	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""ChatMessageId"": ""msg-001"",
+      ""ChatRoomId"": ""room-001"",
+      ""SenderId"": ""us-east-1:550e8400"",
+      ""SenderRole"": ""customer"",
+      ""MessageType"": ""text"",
+      ""Content"": ""When will the order arrive?"",
+      ""CreatedAt"": ""2026-02-15T10:30:00.000Z"",
+      ""IsDeleted"": false
+    },
+    {
+      ""ChatMessageId"": ""msg-002"",
+      ""ChatRoomId"": ""room-001"",
+      ""SenderId"": ""us-east-1:550e8401"",
+      ""SenderRole"": ""vendor"",
+      ""MessageType"": ""text"",
+      ""Content"": ""Your order will arrive in 30 minutes"",
+      ""CreatedAt"": ""2026-02-15T10:31:00.000Z"",
+      ""IsDeleted"": false
+    }
+  ],
+  ""meta"": {
+    ""count"": 2
+  }
+}"
+72	Chat	POST	/api/v1/chat/rooms/:chatRoomId/read	Yes (Any)	Mark messages as read	"{
+  ""lastMessageId"": ""msg-002""
+}"	"{
+  ""success"": true,
+  ""message"": ""Messages marked as read""
+}"
+73	Chat	POST	/api/v1/chat/rooms/:chatRoomId/upload	Yes (Any)	Get presigned upload URL for chat file	"{
+  ""fileName"": ""document.pdf"",
+  ""mimeType"": ""application/pdf"",
+  ""fileSize"": 102400
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""uploadUrl"": ""https://s3.amazonaws.com/bucket/chat/room-001/document.pdf?X-Amz-..."",
+    ""fileUrl"": ""https://s3.amazonaws.com/bucket/chat/room-001/document.pdf?X-Amz-..."",
+    ""s3Key"": ""chat/room-001/document.pdf"",
+    ""expiresIn"": 3600
+  }
+}"
+74	Chat	POST	/api/v1/chat/rooms/:chatRoomId/upload-file	Yes (Any)	Direct file upload (multipart/form-data: file)	"multipart/form-data
+Field: file (binary)"	"{
+  ""success"": true,
+  ""data"": {
+    ""fileUrl"": ""https://s3.amazonaws.com/bucket/chat/room-001/document.pdf?..."",
+    ""s3Key"": ""chat/room-001/document.pdf"",
+    ""fileName"": ""document.pdf"",
+    ""mimeType"": ""application/pdf"",
+    ""fileSize"": 102400
+  }
+}"
+75	Chat	POST	/api/v1/chat/rooms/:chatRoomId/upload-files	Yes (Any)	Direct multiple upload max 5 (multipart/form-data: files)	"multipart/form-data
+Field: files (binary[], max 5)"	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""fileUrl"": ""https://s3.amazonaws.com/bucket/chat/room-001/doc1.pdf?..."",
+      ""s3Key"": ""chat/room-001/doc1.pdf"",
+      ""fileName"": ""doc1.pdf"",
+      ""mimeType"": ""application/pdf"",
+      ""fileSize"": 102400
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+76	Chat	GET	/api/v1/chat/rooms/:chatRoomId/download-url	Yes (Any)	Get download URL. Query: key (required)	—	"{
+  ""success"": true,
+  ""data"": {
+    ""fileUrl"": ""https://s3.amazonaws.com/bucket/chat/room-001/document.pdf?..."",
+    ""expiresIn"": 3600
+  }
+}"
+77	Chat	POST	/api/v1/chat/rooms/:chatRoomId/support	Yes (Admin)	Add support agent to room	—	"{
+  ""success"": true,
+  ""message"": ""Support joined the chat""
+}"
+78	Chat	POST	/api/v1/chat/rooms/:chatRoomId/close	Yes (Any)	Close chat room	—	"{
+  ""success"": true,
+  ""message"": ""Chat room closed""
+}"
+79	Chat	POST	/api/v1/chat/rooms/:chatRoomId/raise-issue	Yes (Any)	Raise an issue. issueReason: postpone|prepone|late_delivery|cancel	"{
+  ""issueReason"": ""late_delivery"",
+  ""issueDescription"": ""The order arrived 2 hours late""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""ChatIssueId"": ""issue-001"",
+    ""ChatRoomId"": ""room-001"",
+    ""RaisedByUserId"": ""us-east-1:550e8400"",
+    ""RaisedByRole"": ""customer"",
+    ""IssueReason"": ""late_delivery"",
+    ""IssueDescription"": ""The order arrived 2 hours late"",
+    ""Resolution"": null,
+    ""Status"": ""open"",
+    ""CreatedAt"": ""2026-02-15T10:30:00.000Z"",
+    ""ResolvedAt"": null,
+    ""ConfirmedAt"": null
+  },
+  ""message"": ""Issue raised successfully""
+}"
+80	Chat	POST	/api/v1/chat/rooms/:chatRoomId/resolve	Yes (Any)	Propose resolution	"{
+  ""resolution"": ""We will refund Rs 500 for the delayed delivery"",
+  ""remarks"": ""Compensation approved""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""ChatIssueId"": ""issue-001"",
+    ""ChatRoomId"": ""room-001"",
+    ""IssueReason"": ""late_delivery"",
+    ""Resolution"": ""We will refund Rs 500 for the delayed delivery"",
+    ""ResolvedByRole"": ""vendor"",
+    ""Status"": ""resolution_proposed"",
+    ""ResolvedAt"": ""2026-02-15T10:45:00.000Z""
+  },
+  ""message"": ""Resolution proposed successfully""
+}"
+81	Chat	POST	/api/v1/chat/rooms/:chatRoomId/confirm-resolution	Yes (Any)	Confirm resolution	—	"{
+  ""success"": true,
+  ""data"": {
+    ""ChatIssueId"": ""issue-001"",
+    ""Status"": ""confirmed"",
+    ""ConfirmedAt"": ""2026-02-15T10:50:00.000Z""
+  },
+  ""message"": ""Resolution confirmed. Session closed.""
+}"
+82	Chat	POST	/api/v1/chat/rooms/:chatRoomId/reopen	Yes (Any)	Reopen issue	"{
+  ""reason"": ""The refund was not processed to my account""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""ChatIssueId"": ""issue-001"",
+    ""Status"": ""open"",
+    ""ResolutionRemarks"": ""The refund was not processed to my account""
+  },
+  ""message"": ""Issue reopened""
+}"
+83	Chat	POST	/api/v1/chat/rooms/:chatRoomId/force-close	Yes (Admin)	Admin force-close room	"{
+  ""remarks"": ""Case closed by admin due to inactivity""
+}"	"{
+  ""success"": true,
+  ""message"": ""Chat room force-closed""
+}"
+84	Chat	GET	/api/v1/chat/rooms/:chatRoomId/issues	Yes (Any)	Get issue history	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""ChatIssueId"": ""issue-001"",
+      ""ChatRoomId"": ""room-001"",
+      ""RaisedByRole"": ""customer"",
+      ""IssueReason"": ""late_delivery"",
+      ""Resolution"": ""Refund Rs 500"",
+      ""ResolvedByRole"": ""vendor"",
+      ""Status"": ""confirmed"",
+      ""CreatedAt"": ""2026-02-15T10:30:00.000Z"",
+      ""ResolvedAt"": ""2026-02-15T10:45:00.000Z"",
+      ""ConfirmedAt"": ""2026-02-15T10:50:00.000Z""
+    }
+  ],
+  ""meta"": {
+    ""count"": 1
+  }
+}"
+85	S3 Storage	POST	/api/v1/s3/upload	Yes (Any)	Upload single file (multipart/form-data: file, folder?)	"multipart/form-data
+Field: file (binary)
+Field: folder (optional string)"	"{
+  ""success"": true,
+  ""data"": {
+    ""key"": ""documents/filename.pdf"",
+    ""url"": ""https://s3.amazonaws.com/bucket/documents/filename.pdf"",
+    ""bucket"": ""heibuddy-bucket"",
+    ""fileName"": ""filename.pdf"",
+    ""fileSize"": 102400,
+    ""uploadedAt"": ""2026-02-15T10:30:00.000Z""
+  },
+  ""message"": ""File uploaded successfully""
+}"
+86	S3 Storage	POST	/api/v1/s3/upload-multiple	Yes (Any)	Upload multiple files max 5 (multipart/form-data: files, folder?)	"multipart/form-data
+Field: files (binary[], max 5)
+Field: folder (optional string)"	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""key"": ""documents/file1.pdf"",
+      ""url"": ""https://s3.amazonaws.com/bucket/documents/file1.pdf"",
+      ""fileName"": ""file1.pdf"",
+      ""fileSize"": 102400,
+      ""uploadedAt"": ""2026-02-15T10:30:00.000Z""
+    }
+  ],
+  ""message"": ""1 file(s) uploaded successfully""
+}"
+87	S3 Storage	POST	/api/v1/s3/presigned-upload	Yes (Any)	Get presigned upload URL	"{
+  ""fileName"": ""document.pdf"",
+  ""contentType"": ""application/pdf"",
+  ""folder"": ""documents""
+}"	"{
+  ""success"": true,
+  ""data"": {
+    ""uploadUrl"": ""https://s3.amazonaws.com/bucket/documents/document.pdf?X-Amz-..."",
+    ""downloadUrl"": ""https://s3.amazonaws.com/bucket/documents/document.pdf?X-Amz-..."",
+    ""s3Key"": ""documents/document.pdf"",
+    ""expiresIn"": 3600
+  }
+}"
+88	S3 Storage	GET	/api/v1/s3/download-url	Yes (Any)	Get download URL. Query: key (required)	—	"{
+  ""success"": true,
+  ""data"": {
+    ""downloadUrl"": ""https://s3.amazonaws.com/bucket/documents/document.pdf?X-Amz-..."",
+    ""expiresIn"": 3600
+  }
+}"
+89	S3 Storage	GET	/api/v1/s3/list	Yes (Any)	List files. Query: prefix?, maxKeys? (default 100)	—	"{
+  ""success"": true,
+  ""data"": [
+    {
+      ""key"": ""documents/file1.pdf"",
+      ""fileName"": ""file1.pdf"",
+      ""fileSize"": 102400,
+      ""uploadedAt"": ""2026-02-15T10:30:00.000Z""
+    }
+  ]
+}"
+90	S3 Storage	DELETE	/api/v1/s3/:key	Yes (Any)	Delete file. Query: folder? (for nested keys)	—	"{
+  ""success"": true,
+  ""message"": ""File deleted successfully""
+}"

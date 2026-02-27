@@ -1,0 +1,57 @@
+{
+  "expo": {
+    "name": "HeiBuddy",
+    "slug": "HeiBuddy",
+    "version": "3.0.0",
+    "orientation": "portrait",
+    "icon": "assets/images/HB-App-Icon.png",
+    "scheme": "heibuddy",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yugasys.heibuddy",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "HeiBuddy needs access to your microphone to listen for voice commands.",
+        "NSSpeechRecognitionUsageDescription": "HeiBuddy uses speech recognition to understand your voice commands and respond to you.",
+        "NSLocationWhenInUseUsageDescription": "HeiBuddy needs access to your location to show nearby places.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "HeiBuddy needs access to your location to show nearby places.",
+        "NSPhotoLibraryUsageDescription": "HeiBuddy needs access to your photo library so you can select and share photos with your buddy or use images in conversations.",
+        "NSPhotoLibraryAddUsageDescription": "HeiBuddy needs permission to save photos to your library when you choose to save images from conversations.",
+        "NSCameraUsageDescription": "HeiBuddy needs access to your camera so you can take photos to share with your buddy."
+      }
+    },
+    "android": {
+      "package": "com.heibuddy.app",
+      "versionCode": 3,
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "foregroundImage": "assets/images/HB-App-Icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "web": {
+      "output": "static",
+      "favicon": "assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "58ccc266-92a7-4aa1-9ff7-9083690afaba"
+      }
+    }
+  }
+}

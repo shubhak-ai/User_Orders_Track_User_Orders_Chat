@@ -1,0 +1,130 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${DEPLOYMENT_NAME}
+  namespace: ${NAMESPACE}
+  labels:
+    app: ${DEPLOYMENT_NAME}
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ${DEPLOYMENT_NAME}
+  template:
+    metadata:
+      labels:
+        app: ${DEPLOYMENT_NAME}
+    spec:
+      serviceAccountName: heibuddy-voice-ai-sa
+      containers:
+        - name: ${DEPLOYMENT_NAME}
+          image: ${IMAGE_URI}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3002
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "3002"
+            - name: AWS_REGION
+              value: "ap-south-1"
+            # Bedrock Models
+            - name: BEDROCK_MODEL_ID
+              value: "anthropic.claude-3-5-haiku-20241022-v1:0"
+            - name: BEDROCK_FAST_MODEL_ID
+              value: "apac.amazon.nova-micro-v1:0"
+            - name: BEDROCK_AGENT_MODEL_ID
+              value: "anthropic.claude-3-5-sonnet-20241022-v2:0"
+            # DynamoDB Tables
+            - name: DYNAMODB_CONVERSATIONS_TABLE
+              value: "heibuddy-voice-conversations"
+            - name: DYNAMODB_PERSONA_TABLE
+              value: "ai-persona-tokens"
+            - name: DYNAMODB_CONSENT_TABLE
+              value: "ai-consent-records"
+            - name: DYNAMODB_TRUST_TABLE
+              value: "ai-trust-scores"
+            - name: DYNAMODB_ENGINE_STATE_TABLE
+              value: "ai-engine-state"
+            # Redis
+            - name: REDIS_HOST
+              value: "${REDIS_HOST}"
+            - name: REDIS_PORT
+              value: "${REDIS_PORT}"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secrets
+                  key: password
+                  optional: true
+            - name: REDIS_KEY_PREFIX
+              value: "ai:"
+            # Cognito - User Pool
+            - name: COGNITO_USER_POOL_ID
+              value: "ap-south-1_CVhaihBrT"
+            - name: COGNITO_CLIENT_ID
+              value: "3lupqh0090a3skf5nbfgu4c5bo"
+            - name: COGNITO_REGION
+              value: "ap-south-1"
+            # Cognito - Partner Pool
+            - name: COGNITO_PARTNER_USER_POOL_ID
+              value: "ap-south-1_ikCGK99ot"
+            - name: COGNITO_PARTNER_CLIENT_ID
+              value: "713bnq5gab3g3s8k87gadkfrdr"
+            - name: COGNITO_PARTNER_REGION
+              value: "ap-south-1"
+            # HeiBuddy API (internal K8s service)
+            # Internal K8s service discovery to heibuddy-api
+            - name: HEIBUDDY_API_URL
+              value: "http://heibuddy-api.heibuddy-api-${ENVIRONMENT}.svc.cluster.local:80"
+            # SQS Queues
+            - name: SQS_AI_TASKS_QUEUE_URL
+              value: "${SQS_AI_TASKS_QUEUE_URL}"
+            - name: SQS_AI_FEEDBACK_QUEUE_URL
+              value: "${SQS_AI_FEEDBACK_QUEUE_URL}"
+            # EventBridge
+            - name: EVENTBRIDGE_BUS_NAME
+              value: "heibuddy-ai-events"
+            # Internal service-to-service auth key (shared with heibuddy-api)
+            - name: INTERNAL_SERVICE_KEY
+              value: "${INTERNAL_SERVICE_KEY}"
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health/ready
+              port: 3002
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health/live
+              port: 3002
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${DEPLOYMENT_NAME}
+  namespace: ${NAMESPACE}
+  labels:
+    app: ${DEPLOYMENT_NAME}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 3002
+      protocol: TCP
+  selector:
+    app: ${DEPLOYMENT_NAME}

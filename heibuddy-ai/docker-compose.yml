@@ -1,0 +1,61 @@
+services:
+  heibuddy-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3002:3002"
+    environment:
+      - NODE_ENV=development
+      - PORT=3002
+      - AWS_REGION=ap-south-1
+      - BEDROCK_MODEL_ID=anthropic.claude-3-5-haiku-20241022-v1:0
+      - BEDROCK_FAST_MODEL_ID=apac.amazon.nova-micro-v1:0
+      - BEDROCK_AGENT_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
+      - DYNAMODB_CONVERSATIONS_TABLE=heibuddy-voice-conversations
+      - DYNAMODB_PERSONA_TABLE=ai-persona-tokens
+      - DYNAMODB_CONSENT_TABLE=ai-consent-records
+      - DYNAMODB_TRUST_TABLE=ai-trust-scores
+      - DYNAMODB_ENGINE_STATE_TABLE=ai-engine-state
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - "REDIS_KEY_PREFIX=ai:"
+      - COGNITO_USER_POOL_ID=ap-south-1_1P95AOq4e
+      - COGNITO_CLIENT_ID=5n6h098nqefsunj9iep9bq4t7o
+      - COGNITO_REGION=ap-south-1
+      - COGNITO_PARTNER_USER_POOL_ID=ap-south-1_ikCGK99ot
+      - COGNITO_PARTNER_CLIENT_ID=713bnq5gab3g3s8k87gadkfrdr
+      - COGNITO_PARTNER_REGION=ap-south-1
+      - HEIBUDDY_API_URL=http://host.docker.internal:3001
+      - SQS_AI_TASKS_QUEUE_URL=http://localstack:4566/000000000000/ai-tasks
+      - SQS_AI_FEEDBACK_QUEUE_URL=http://localstack:4566/000000000000/ai-feedback
+    restart: unless-stopped
+    depends_on:
+      - redis
+      - dynamodb-local
+    networks:
+      - ai-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - ai-network
+
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    ports:
+      - "8000:8000"
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
+    networks:
+      - ai-network
+
+networks:
+  ai-network:
+    driver: bridge
+
+volumes:
+  redis-data:

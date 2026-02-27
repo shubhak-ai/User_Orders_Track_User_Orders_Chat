@@ -1,0 +1,53 @@
+# In-cluster Redis for dev namespace (ephemeral — no PVC needed)
+# Production/staging should use ElastiCache
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-redis
+  namespace: ${NAMESPACE}
+  labels:
+    app: ai-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-redis
+  template:
+    metadata:
+      labels:
+        app: ai-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+      volumes:
+        - name: redis-data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-redis
+  namespace: ${NAMESPACE}
+  labels:
+    app: ai-redis
+spec:
+  type: ClusterIP
+  ports:
+    - port: 6379
+      targetPort: 6379
+      protocol: TCP
+  selector:
+    app: ai-redis

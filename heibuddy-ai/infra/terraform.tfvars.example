@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars and fill in your values
+aws_region        = "ap-south-1"
+environment       = "dev"
+account_id        = "369668972489"
+eks_oidc_provider = "oidc.eks.ap-south-1.amazonaws.com/id/EXAMPLE"
+
+# Leave empty until Lambdas are deployed
+recalc_trust_score_lambda_arn = ""
+consent_revoked_lambda_arn    = ""
+detect_anomaly_lambda_arn     = ""
