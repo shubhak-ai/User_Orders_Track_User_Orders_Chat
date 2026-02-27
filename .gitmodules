@@ -1,0 +1,6 @@
+[submodule "heibuddy"]
+	path = heibuddy
+	url = https://github.com/heibuddyysplai/heibuddy.git
+[submodule "heibuddy-ai"]
+	path = heibuddy-ai
+	url = https://github.com/heibuddyysplai/heibuddy-ai.git

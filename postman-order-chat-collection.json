@@ -1,0 +1,358 @@
+{
+  "info": {
+    "name": "HeiBuddy - Order Chat API",
+    "description": "API collection for User ↔ Delivery Partner order chat system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{JWT_TOKEN}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3002/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "ORDER_ID",
+      "value": "ORD-TEST-123",
+      "type": "string"
+    },
+    {
+      "key": "JWT_TOKEN",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/health/live",
+          "host": ["{{BASE_URL}}"],
+          "path": ["health", "live"]
+        },
+        "description": "Check if API is alive"
+      }
+    },
+    {
+      "name": "Get or Create Chat",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat"]
+        },
+        "description": "Get or create a chat for an order. Returns chat metadata, participant info, and recent messages."
+      }
+    },
+    {
+      "name": "Send Text Message",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Hello! I'm waiting at the gate.\",\n  \"message_type\": \"text\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/message",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "message"]
+        },
+        "description": "Send a text message in the chat"
+      }
+    },
+    {
+      "name": "Send Quick Reply",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Where are you?\",\n  \"message_type\": \"text\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/message",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "message"]
+        },
+        "description": "Send a quick reply message"
+      }
+    },
+    {
+      "name": "Send System Message",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Order has been delivered\",\n  \"message_type\": \"system\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/message",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "message"]
+        },
+        "description": "Send a system message (for automated events)"
+      }
+    },
+    {
+      "name": "Get Messages (Default)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/messages?limit=50",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "messages"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "50"
+            }
+          ]
+        },
+        "description": "Get messages with default pagination (50 messages)"
+      }
+    },
+    {
+      "name": "Get Messages (Paginated)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/messages?limit=10&cursor=MSG%2320260218103000000%23msg-uuid",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "messages"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "cursor",
+              "value": "MSG%2320260218103000000%23msg-uuid",
+              "description": "Sort key (SK) from previous page's last message"
+            }
+          ]
+        },
+        "description": "Get messages with cursor-based pagination"
+      }
+    },
+    {
+      "name": "Mark as Read",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"last_read_message_id\": \"msg-uuid-123\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/read",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "read"]
+        },
+        "description": "Mark messages as read up to a specific message ID"
+      }
+    },
+    {
+      "name": "Mark All as Read",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/read",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "read"]
+        },
+        "description": "Mark all messages as read (no specific message ID)"
+      }
+    },
+    {
+      "name": "Validation - Empty Message",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"\",\n  \"message_type\": \"text\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/message",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "message"]
+        },
+        "description": "Test validation - should fail with 400 Bad Request"
+      }
+    },
+    {
+      "name": "Validation - Invalid Type",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Test message\",\n  \"message_type\": \"invalid\"\n}"
+        },
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/message",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "message"]
+        },
+        "description": "Test validation - should fail with 400 Bad Request (invalid message type)"
+      }
+    },
+    {
+      "name": "Validation - Invalid Pagination",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{JWT_TOKEN}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat/messages?limit=200",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat", "messages"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "200",
+              "description": "Exceeds max limit of 100"
+            }
+          ]
+        },
+        "description": "Test validation - should fail with 400 Bad Request (limit > 100)"
+      }
+    },
+    {
+      "name": "Unauthorized - Missing Token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/orders/{{ORDER_ID}}/chat",
+          "host": ["{{BASE_URL}}"],
+          "path": ["orders", "{{ORDER_ID}}", "chat"]
+        },
+        "description": "Test authentication - should fail with 401 Unauthorized"
+      }
+    }
+  ]
+}
